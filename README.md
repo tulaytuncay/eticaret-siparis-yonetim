@@ -259,7 +259,7 @@ Arayüz (`CheckoutDialog`) yalnızca facade'ı bilir. Facade tüm adımları **t
 
 ## 8. Abstract Class'lar
 
-Yönerge en az 2 abstract class istemektedir. Projede **4 tane** vardır:
+Projede 4 abstract class bulunmaktadır:
 
 | Abstract class | Ortak davranış / özellik | Abstract metotlar | Somut alt sınıflar |
 |---|---|---|---|
@@ -272,7 +272,7 @@ Yönerge en az 2 abstract class istemektedir. Projede **4 tane** vardır:
 
 ## 9. UML Diyagramları
 
-> Aşağıdaki diyagramları GitHub doğrudan çizer (Mermaid). Klasik UML gösterimindeki PlantUML kaynakları `docs/diagrams/` klasöründedir (IntelliJ PlantUML eklentisi veya [plantuml.com](https://www.plantuml.com/plantuml) ile PNG'ye çevrilebilir).
+> Diyagramların PlantUML kaynak dosyaları `docs/diagrams/` klasöründedir.
 
 ### 9.1 Use-Case Diyagramı
 
