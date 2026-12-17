@@ -1,0 +1,56 @@
+@startuml sequence-checkout
+title Sequence Diyagramı - Müşteri: Sepetten Sipariş Oluşturma
+autonumber
+skinparam sequenceMessageAlign center
+
+actor "Müşteri" as C
+participant ":CheckoutDialog" as UI
+participant ":CreditCardPayment\n<<Strategy>>" as PS
+participant ":CheckoutFacade\n<<Facade>>" as F
+participant ":DatabaseConnection\n<<Singleton>>" as DB
+participant ":CartDao" as CD
+participant ":ProductDao" as PD
+participant "OrderStateFactory\n<<Factory>>" as SF
+participant ":OrderDao" as OD
+participant ":OrderEventPublisher\n<<Subject>>" as PUB
+participant ":Observer'lar" as OBS
+
+C -> UI : "Siparişi Onayla"
+UI -> PS ** : new CreditCardPayment(kart bilgileri)
+UI -> F : placeOrder(müşteri, adres, payment)
+F -> F : yetki + adres kontrolü
+F -> PS : validate()
+F -> DB : inTransaction(...)
+activate DB
+DB -> CD : findByCustomer(id)
+CD --> DB : sepet kalemleri
+loop her sepet kalemi
+  DB -> PD : findById(ürünId)
+  PD --> DB : ürün
+  alt ürün pasif veya stok yetersiz
+    DB --> UI : BusinessException  (ROLLBACK)
+    UI --> C : uyarı mesajı
+  end
+end
+DB -> PS : calculateFee(araToplam)
+DB -> PS : pay(toplam)
+PS --> DB : PaymentResult("Ödendi")
+DB -> SF : initialState()
+SF --> DB : CreatedState
+DB -> OD : insert(order + kalemler)
+loop her kalem
+  DB -> PD : decreaseStock(ürünId, adet)
+end
+DB -> CD : clear(müşteriId)
+DB -> PUB : publish(ORDER_CREATED)
+PUB -> OBS : onOrderEvent(e)
+note right of OBS
+  StatusHistoryObserver → geçmiş kaydı
+  CustomerNotificationObserver → bildirim
+  LowStockAlertObserver → kritik stok uyarısı
+end note
+DB -> DB : COMMIT
+deactivate DB
+F --> UI : CheckoutResult(order)
+UI --> C : "Siparişiniz alındı! #No"
+@enduml

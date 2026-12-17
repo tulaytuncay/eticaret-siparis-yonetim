@@ -1,0 +1,100 @@
+@startuml er
+title E-Ticaret ve Sipariş Yönetim Sistemi - ER Diyagramı (SQLite)
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * **id** : INTEGER <<PK>>
+  --
+  * username : TEXT <<UNIQUE>>
+  * email : TEXT <<UNIQUE>>
+  * password_hash : TEXT
+  * salt : TEXT
+  * full_name : TEXT
+  phone : TEXT
+  address : TEXT
+  * role : TEXT  (CUSTOMER | ADMIN)
+  * created_at : TEXT
+}
+
+entity "categories" as categories {
+  * **id** : INTEGER <<PK>>
+  --
+  * name : TEXT <<UNIQUE>>
+  description : TEXT
+}
+
+entity "products" as products {
+  * **id** : INTEGER <<PK>>
+  --
+  * name : TEXT
+  description : TEXT
+  * price : REAL  (> 0)
+  * stock : INTEGER  (>= 0)
+  * category_id : INTEGER <<FK>>
+  * active : INTEGER (0/1)
+  * created_at : TEXT
+}
+
+entity "cart_items" as cart {
+  * **id** : INTEGER <<PK>>
+  --
+  * customer_id : INTEGER <<FK>>
+  * product_id : INTEGER <<FK>>
+  * quantity : INTEGER (> 0)
+  UNIQUE(customer_id, product_id)
+}
+
+entity "orders" as orders {
+  * **id** : INTEGER <<PK>>
+  --
+  * customer_id : INTEGER <<FK>>
+  * order_date : TEXT
+  * status : TEXT
+  * subtotal : REAL
+  * payment_fee : REAL
+  * total_amount : REAL
+  * shipping_address : TEXT
+  * payment_method : TEXT
+  * payment_status : TEXT
+}
+
+entity "order_items" as items {
+  * **id** : INTEGER <<PK>>
+  --
+  * order_id : INTEGER <<FK>>
+  * product_id : INTEGER <<FK>>
+  * product_name : TEXT
+  * unit_price : REAL
+  * quantity : INTEGER (> 0)
+}
+
+entity "order_status_history" as history {
+  * **id** : INTEGER <<PK>>
+  --
+  * order_id : INTEGER <<FK>>
+  old_status : TEXT
+  * new_status : TEXT
+  changed_by : INTEGER <<FK>>
+  * changed_at : TEXT
+}
+
+entity "notifications" as notif {
+  * **id** : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * message : TEXT
+  * is_read : INTEGER (0/1)
+  * created_at : TEXT
+}
+
+categories ||--o{ products : "içerir"
+users ||--o{ cart : "sepetinde"
+products ||--o{ cart : "eklenir"
+users ||--o{ orders : "verir"
+orders ||--|{ items : "kalemleri"
+products ||--o{ items : "satılır"
+orders ||--o{ history : "durum geçmişi"
+users |o--o{ history : "değiştiren"
+users ||--o{ notif : "alır"
+@enduml

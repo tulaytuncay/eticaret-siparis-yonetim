@@ -1,0 +1,63 @@
+@startuml use-case
+title E-Ticaret ve Sipariş Yönetim Sistemi - Use-Case Diyagramı
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Ziyaretçi" as Guest
+actor "Müşteri" as Customer
+actor "Yönetici" as Admin
+
+rectangle "E-Ticaret Sistemi" {
+  usecase "Kayıt Ol" as UC_Reg
+  usecase "Giriş Yap" as UC_Login
+  usecase "Profil Görüntüle / Güncelle" as UC_Profile
+  usecase "Şifre Değiştir" as UC_Pwd
+  usecase "Bildirimleri Görüntüle" as UC_Notif
+
+  usecase "Ürün Ara\n(ad, kategori, fiyat aralığı)" as UC_Search
+  usecase "Ürün Detayı Görüntüle" as UC_Detail
+  usecase "Sepete Ekle / Çıkar /\nAdet Güncelle" as UC_Cart
+  usecase "Sipariş Oluştur" as UC_Order
+  usecase "Ödeme Yap (simülasyon)" as UC_Pay
+  usecase "Siparişlerini Listele /\nDurum Takibi" as UC_MyOrders
+  usecase "Siparişini İptal Et" as UC_Cancel
+
+  usecase "Ürün CRUD" as UC_ProdCrud
+  usecase "Ürünü Aktif/Pasif Yap" as UC_Active
+  usecase "Stok Görüntüle / Güncelle" as UC_Stock
+  usecase "Kategori CRUD" as UC_CatCrud
+  usecase "Siparişleri Listele / Filtrele\n(müşteri, tarih, durum)" as UC_AllOrders
+  usecase "Sipariş Durumu Güncelle" as UC_Status
+}
+
+Guest --> UC_Reg
+Guest --> UC_Login
+
+Customer --> UC_Login
+Customer --> UC_Profile
+Customer --> UC_Pwd
+Customer --> UC_Notif
+Customer --> UC_Search
+Customer --> UC_Detail
+Customer --> UC_Cart
+Customer --> UC_Order
+Customer --> UC_MyOrders
+Customer --> UC_Cancel
+
+Admin --> UC_Login
+Admin --> UC_Profile
+Admin --> UC_Pwd
+Admin --> UC_Notif
+Admin --> UC_ProdCrud
+Admin --> UC_Active
+Admin --> UC_Stock
+Admin --> UC_CatCrud
+Admin --> UC_AllOrders
+Admin --> UC_Status
+
+UC_Order ..> UC_Pay : <<include>>
+UC_Detail ..> UC_Search : <<extend>>
+UC_Cancel ..> UC_MyOrders : <<extend>>
+UC_Status ..> UC_AllOrders : <<extend>>
+@enduml

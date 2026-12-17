@@ -1,0 +1,177 @@
+@startuml class
+title Class Diyagramı - Abstract Class'lar ve Tasarım Desenleri
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 50
+
+package "Abstract Class #1: User  (+ Factory)" #F4F9FF {
+  abstract class User {
+    - id : int
+    - username : String
+    - email : String
+    - passwordHash : String
+    - fullName : String
+    + {abstract} getRole() : Role
+    + {abstract} canManageStore() : boolean
+    + {abstract} getHomeScreenTitle() : String
+    + getDisplayName() : String
+  }
+  class Customer {
+    - address : String
+    + getRole() : Role
+    + canManageStore() : boolean
+  }
+  class Admin {
+    + getRole() : Role
+    + canManageStore() : boolean
+  }
+  class UserFactory <<Factory>> {
+    - {static} CREATORS : Map<Role, Supplier<User>>
+    + {static} create(role : Role) : User
+    + {static} createCustomer(...) : Customer
+    + {static} fromResultSet(rs) : User
+  }
+  User <|-- Customer
+  User <|-- Admin
+  UserFactory ..> User : <<creates>>
+}
+
+package "Abstract Class #2: OrderState  (State + Factory)" #FFF8F0 {
+  class Order <<Context>> {
+    - state : OrderState
+    - items : List<OrderItem>
+    + confirm() / prepare() / ship()
+    + deliver() / cancel()
+    + perform(action : OrderAction)
+    + setState(s : OrderState)
+    + getStatus() : OrderStatus
+  }
+  abstract class OrderState <<State>> {
+    + {abstract} getStatus() : OrderStatus
+    + {abstract} getAvailableActions() : List<OrderAction>
+    + confirm(o : Order)
+    + prepare(o : Order)
+    + ship(o : Order)
+    + deliver(o : Order)
+    + cancel(o : Order)
+    + isCancellableByCustomer() : boolean
+    # transition(o : Order, next : OrderStatus)
+  }
+  class CreatedState
+  class ConfirmedState
+  class PreparingState
+  class ShippedState
+  class DeliveredState
+  class CancelledState
+  class OrderStateFactory <<Factory>> {
+    + {static} create(s : OrderStatus) : OrderState
+    + {static} fromDatabase(name : String) : OrderState
+    + {static} initialState() : OrderState
+  }
+  Order o-- OrderState : mevcut durum
+  OrderState <|-- CreatedState
+  OrderState <|-- ConfirmedState
+  OrderState <|-- PreparingState
+  OrderState <|-- ShippedState
+  OrderState <|-- DeliveredState
+  OrderState <|-- CancelledState
+  OrderState ..> OrderStateFactory : kullanır
+  OrderStateFactory ..> OrderState : <<creates>>
+}
+
+package "Abstract Class #3: BaseDao<T>  (+ Singleton)" #F3FFF3 {
+  abstract class "BaseDao<T>" as BaseDao {
+    # {abstract} getTableName() : String
+    # {abstract} mapRow(rs : ResultSet) : T
+    # getSelectClause() : String
+    + findById(id : int) : Optional<T>
+    + findAll() : List<T>
+    + deleteById(id : int) : boolean
+    # query(sql, params...) : List<T>
+    # insert(sql, params...) : int
+    # update(sql, params...) : int
+  }
+  class UserDao
+  class ProductDao
+  class CategoryDao
+  class CartDao
+  class OrderDao
+  class NotificationDao
+  class DatabaseConnection <<Singleton>> {
+    - {static} instance : DatabaseConnection
+    - connection : Connection
+    - DatabaseConnection()
+    + {static} getInstance() : DatabaseConnection
+    + getConnection() : Connection
+    + inTransaction(work) : T
+  }
+  BaseDao <|-- UserDao
+  BaseDao <|-- ProductDao
+  BaseDao <|-- CategoryDao
+  BaseDao <|-- CartDao
+  BaseDao <|-- OrderDao
+  BaseDao <|-- NotificationDao
+  BaseDao ..> DatabaseConnection : getInstance()
+}
+
+package "Observer" #FFF0F5 {
+  class OrderEventPublisher <<Subject>> {
+    - observers : List<OrderObserver>
+    + subscribe(o : OrderObserver)
+    + unsubscribe(o : OrderObserver)
+    + publish(e : OrderEvent)
+  }
+  interface OrderObserver <<Observer>> {
+    + onOrderEvent(e : OrderEvent)
+  }
+  class StockRestoreObserver
+  class StatusHistoryObserver
+  class CustomerNotificationObserver
+  class LowStockAlertObserver
+  class PaymentRefundObserver
+  OrderEventPublisher o-- "*" OrderObserver
+  OrderObserver <|.. StockRestoreObserver
+  OrderObserver <|.. StatusHistoryObserver
+  OrderObserver <|.. CustomerNotificationObserver
+  OrderObserver <|.. LowStockAlertObserver
+  OrderObserver <|.. PaymentRefundObserver
+}
+
+package "Strategy" #F5F0FF {
+  interface PaymentStrategy <<Strategy>> {
+    + getName() : String
+    + calculateFee(subtotal) : BigDecimal
+    + validate()
+    + pay(amount) : PaymentResult
+  }
+  class CreditCardPayment
+  class CashOnDeliveryPayment
+  class BankTransferPayment
+  PaymentStrategy <|.. CreditCardPayment
+  PaymentStrategy <|.. CashOnDeliveryPayment
+  PaymentStrategy <|.. BankTransferPayment
+}
+
+package "Facade" #FFFFF0 {
+  class CheckoutFacade <<Facade>> {
+    + placeOrder(user, address, payment : PaymentStrategy) : CheckoutResult
+    + previewTotals(user, payment) : BigDecimal[]
+  }
+}
+
+class OrderService {
+  + performAction(user, orderId, action) : Order
+}
+
+CheckoutFacade --> CartDao
+CheckoutFacade --> ProductDao
+CheckoutFacade --> OrderDao
+CheckoutFacade --> OrderEventPublisher
+CheckoutFacade ..> PaymentStrategy
+CheckoutFacade ..> Order : <<creates>>
+OrderService --> OrderEventPublisher
+OrderService ..> Order
+UserDao ..> UserFactory
+OrderDao ..> OrderStateFactory
+@enduml

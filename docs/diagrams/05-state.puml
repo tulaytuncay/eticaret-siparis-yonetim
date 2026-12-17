@@ -1,0 +1,21 @@
+@startuml state
+title Sipariş Durum Diyagramı (State deseni)
+hide empty description
+[*] --> Olusturuldu : sipariş verildi
+state "Oluşturuldu\n(CreatedState)" as Olusturuldu
+state "Onaylandı\n(ConfirmedState)" as Onaylandi
+state "Hazırlanıyor\n(PreparingState)" as Hazirlaniyor
+state "Kargoya Verildi\n(ShippedState)" as Kargoda
+state "Teslim Edildi\n(DeliveredState)" as Teslim
+state "İptal Edildi\n(CancelledState)" as Iptal
+
+Olusturuldu --> Onaylandi : confirm() [Yönetici]
+Onaylandi --> Hazirlaniyor : prepare() [Yönetici]
+Hazirlaniyor --> Kargoda : ship() [Yönetici]
+Kargoda --> Teslim : deliver() [Yönetici]
+Olusturuldu --> Iptal : cancel() [Müşteri/Yönetici]
+Onaylandi --> Iptal : cancel() [Müşteri/Yönetici]
+Hazirlaniyor --> Iptal : cancel() [Yalnız Yönetici]
+Teslim --> [*]
+Iptal --> [*] : stok iadesi (Observer)
+@enduml
